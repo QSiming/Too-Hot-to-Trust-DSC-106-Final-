@@ -12,14 +12,14 @@ let data;
 try {
   data = await loadData();
 } catch (err) {
-  $('.views').insertAdjacentHTML('beforebegin', '<p class="banner" role="alert">Could not load the data files. '
-    + 'Serve this folder with a local web server (for example: python -m http.server) instead of opening the file directly.</p>');
+  const errorMessage = $('#load-error');
+  errorMessage.textContent = 'Could not load the chart data. Serve this folder over HTTP to preview it locally.';
+  errorMessage.hidden = false;
   throw err;
 }
 
 $('#demo-banner').hidden = !data.meta.demo;
 fillText(data);
-linkRepo();
 
 const ctx = { data, tooltip: createTooltip(), color: makeTcrColor(), pal: readPalette() };
 const defaults = { scenario: 'ssp245', screen: null, xMode: 'year', level: 2, region: 'arctic', hover: null, live: false, theme: 0 };
@@ -89,18 +89,9 @@ function fillText({ models, meta }) {
     const avg = (list) => list.reduce((t, m) => t + m.warming.ssp245, 0) / list.length;
     const [a, b] = [fmtC(avg(all)), fmtC(avg(likely))];
     const change = a === b ? `stays at ${a}` : `${avg(likely) < avg(all) ? 'drops' : 'rises'} from ${a} to ${b}`;
-    fill('dek-effect', 'Keep only the models inside the IPCC\'s range and the middle-of-the-road forecast '
-      + `(SSP2-4.5) for 2081–⁠2100 ${change}.`);
+    fill('dek-effect', 'Under the intermediate emissions scenario '
+      + `(SSP2-4.5), the 2081–2100 average ${change} when using only models in the IPCC range.`);
   }
   fill('n-models-sentence', `The figure uses the ${models.length} models that provide all of these runs; the data table lists them.`);
   fill('generated', meta.generated_utc ? `Data processed ${meta.generated_utc} UTC.` : '');
-}
-
-function linkRepo() {
-  const a = $('#repo-link');
-  const host = location.hostname;
-  if (a && host.endsWith('.github.io')) {
-    const repo = location.pathname.split('/').filter(Boolean)[0];
-    a.href = `https://github.com/${host.split('.')[0]}${repo ? `/${repo}` : ''}`;
-  }
 }

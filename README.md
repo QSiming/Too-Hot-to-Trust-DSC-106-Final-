@@ -1,4 +1,4 @@
-# Too Hot to Trust? (DSC 106, Project 3)
+# Too Hot to Trust? (DSC 106 Final Project)
 
 An interactive D3 visualization of CMIP6 climate models. A group of the newest models responds to CO₂ more
 strongly than the IPCC considers likely. The page lets readers decide which models to trust, shows how much that
@@ -8,13 +8,10 @@ reached sooner.
 **Question:** Is CMIP6's scariest future driven by models that run too hot, and does that change what a warmer
 world looks like, or only when we get there?
 
-**Live site:** <https://da0t.github.io/dsc106-project3/> (exploratory graphs:
-<https://da0t.github.io/dsc106-project3/checkpoint.html>)
-
 | Page | What it is |
 |---|---|
 | `index.html` | The interactive graphic (four linked views) and the write-up |
-| `checkpoint.html` | Six exploratory graphs for the checkpoint video |
+| `checkpoint.html` | Six exploratory graphs from Project 3 |
 
 > **Data:** `data/models.json` and `data/series.json` hold the real CMIP6 numbers, built from the CMIP6 archive on
 > Google Cloud by `pipeline/cmip6_pipeline.py` (the date is in the page footer). You only need Step 1 to rebuild
@@ -41,58 +38,25 @@ Either way the run ends with a **Story check**: the correlation between sensitiv
 screen moves the average, the Arctic spread by year vs. by warming level, and the median year each group reaches
 +2 °C. These are the numbers the pages show.
 
-## Step 2: Preview on your computer
+## Preview locally
+
+Run this from the repository root:
 
 ```bash
-cd dsc106-project3
-python -m http.server 8000
+python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000> and <http://localhost:8000/checkpoint.html>. Double-clicking `index.html`
-will not work, because browsers block reading the JSON files from `file://`.
+Open <http://localhost:8000>. The charts load the bundled JSON over HTTP and use D3 from jsDelivr.
+The exploratory charts are still available at <http://localhost:8000/checkpoint.html>.
 
-## Step 3: Publish on GitHub Pages
+## Initial prototype
 
-Already set up for this repository: **Settings → Pages** deploys branch `main` from `/ (root)`, and every push to
-`main` updates <https://da0t.github.io/dsc106-project3/> within a minute or two. The "Source code" link in the
-footer fills itself in from that address. For a fresh copy elsewhere: make the repository **public**, push this
-folder as its root, and choose Source "Deploy from a branch", branch `main`, folder `/ (root)`.
+GitHub Pages: <https://qsiming.github.io/Too-Hot-to-Trust-DSC-106-Final-/>
 
-## Deadlines (Fall 2026, from [dsc106.com](https://dsc106.com/projects/project3/))
-
-| When | What |
-|---|---|
-| Tue 11/3 | Lecture: "How will Project 3 be graded?" Worth hearing before the final polish. |
-| Thu 11/5, 11:59 PM | **Checkpoint video** on Gradescope (`checkpoint.html`, then `index.html` for progress) |
-| Fri 11/13, 11:59 PM | **Final**: GitHub Pages URL on Gradescope (`index.html` is what gets graded) |
-| Thu 11/19 | Project 3 peer review (1% of the course grade; details not posted yet) |
-
-Project 3 is 14% of the course grade: 13% for the submission, 1% for peer review. Projects can use up to 2 slip
-days and are not accepted more than 48 hours late, and late submissions may be left out of peer review.
-
-## Checkpoint video (due Thu 11/5, 11:59 PM, mp4, 2:00 max, with voiceover)
-
-1. Team name and members are in `js/team.js` (add the team name there if you have one).
-2. Open the live `checkpoint.html`, follow `docs/VIDEO_SCRIPT.md` (the real numbers are already filled in), and
-   finish on `index.html` for "current progress". The script covers the five items the course page asks for.
-   Not every member has to appear in the video.
-3. Record with sound:
-   * **Mac:** Cmd+Shift+5 records a `.mov`. Convert it with `ffmpeg -i video.mov -c:v libx264 -c:a aac video.mp4`,
-     or record in Zoom (a meeting by yourself, share screen, record to computer), which saves `.mp4` directly.
-   * **Windows:** Win+G (Xbox Game Bar) records `.mp4`.
-4. One teammate uploads on Gradescope and **adds every member** to the submission.
-
-## Final submission checklist (Fri 11/13, 11:59 PM)
-
-- [ ] The three "To be written by the team." lines in `index.html` replaced with your own write-up: why this
-      question, design rationale (encodings, interactions, colors, alternatives considered) and development
-      process (who did what, rough people-hours, what took the most time). Raw material: `docs/WRITEUP_NOTES.md`
-- [ ] Repository is **public** and contains the **unobfuscated source code** and the notebook
-- [ ] GitHub Pages serves the site from the root folder, and the URL works in a private browser window
-- [ ] URL submitted on Gradescope with all members added
-- [ ] Team feedback form (the syllabus makes it a required part of every team project)
-
----
+The November 18 prototype uses the existing CMIP6 data and D3 charts in two sections.
+The first links model sensitivity to the global forecast. The second compares Arctic warming by year
+and by equal global warming, then shows when each model reaches +2°C. The page includes the prototype
+write-up below the charts.
 
 ## How the code is organized
 
@@ -117,8 +81,8 @@ tools/                ci_pipeline.py (runs the pipeline in parallel pieces), bui
 docs/                 VIDEO_SCRIPT.md and WRITEUP_NOTES.md
 ```
 
-**How the interaction works.** The toolbar has three controls (Scenario, Models, Compare by). Every control and
-the brush write to one shared state (`scenario`, `screen`, `xMode`, `hover`) and every view redraws from it, so
+**How the interaction works.** The toolbar controls the scenario and model selection. The Arctic view has a comparison toggle.
+These controls and the brush write to one shared state (`scenario`, `screen`, `xMode`, `hover`) and every view redraws from it, so
 the views always agree. `screen` is a range of sensitivity values; models outside it turn gray but are never
 removed. "Compare by" moves each Arctic line's x-coordinates from the calendar year to that model's own smoothed
 global warming; both versions of a line have the same points, so D3 can animate one into the other. Scenario,

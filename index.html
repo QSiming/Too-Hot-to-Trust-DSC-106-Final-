@@ -9,70 +9,89 @@
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
 </head>
-<body>
+<body class="prototype">
   <p class="banner" id="demo-banner" hidden>Demo data: synthetic placeholders. Run <code>pipeline/cmip6_pipeline.ipynb</code> to load the real CMIP6 output.</p>
 
   <header class="wrap masthead">
     <h1>Too Hot to Trust?</h1>
-    <p class="dek">Climate forecasts average dozens of models, but <span data-fill="n-hot">several</span> of these
-      <span data-fill="n-models">CMIP6</span> react to carbon dioxide more strongly than the IPCC considers likely.
-      <span data-fill="dek-effect"></span> But do the hot models describe a different world, or the same one
-      sooner?</p>
+    <p class="dek">Under the same emissions scenario, climate models can project very different futures.
+      Are the most sensitive models showing us a different climate, or a similar one that arrives sooner?</p>
+    <p class="hero-finding"><strong><span data-fill="n-hot">Several</span> of <span data-fill="n-models">the CMIP6</span> models</strong>
+      warm more in a CO<sub>2</sub> doubling experiment than the IPCC considers likely.
+      <span data-fill="dek-effect"></span></p>
+    <p class="team">Dat Nguyen, Siming Qi, Kevin Cui, and Ivan Hughes</p>
   </header>
 
   <main class="wrap">
-    <section aria-label="Interactive figure">
-      <div class="toolbar" role="toolbar" aria-label="Figure controls">
+    <div class="explorable">
+      <div class="toolbar" role="group" aria-label="Controls for all charts">
         <div class="control">
           <span class="control-label" id="lbl-scenario">Scenario</span>
-          <div class="seg" data-control="scenario" aria-labelledby="lbl-scenario"></div>
+          <div class="seg" data-control="scenario" role="group" aria-labelledby="lbl-scenario"></div>
         </div>
         <div class="control">
           <span class="control-label" id="lbl-screen">Models</span>
-          <div class="seg" data-control="screen" aria-labelledby="lbl-screen"></div>
-        </div>
-        <div class="control">
-          <span class="control-label" id="lbl-xmode">Compare by</span>
-          <div class="seg" data-control="xMode" aria-labelledby="lbl-xmode"></div>
+          <div class="seg" data-control="screen" role="group" aria-labelledby="lbl-screen"></div>
         </div>
         <div class="legend" id="legend"></div>
       </div>
 
-      <div class="views">
-        <figure class="view" id="view-screen">
-          <h2>Which models do you trust?</h2>
-          <p class="note">Drag across the dots to keep a range of models.</p>
-          <div class="chart"></div>
-          <p class="caption"></p>
-        </figure>
+      <p id="load-error" class="banner" role="alert" hidden></p>
+      <noscript><p class="banner">Enable JavaScript to explore the charts.</p></noscript>
 
-        <figure class="view" id="view-ensemble">
-          <h2>What does that do to the forecast?</h2>
-          <p class="note">Warming since 1850–1900: the average of the models you kept, with the middle 90% shaded.</p>
-          <div class="chart"></div>
-          <p class="caption"></p>
-        </figure>
+      <section class="story-section" aria-labelledby="projections-title">
+        <h2 id="projections-title">How much do hot models move the forecast?</h2>
+        <p class="story-intro">Each dot plots a model’s response to doubling CO<sub>2</sub> against its projected
+          warming at the end of the century. Select <strong>IPCC likely range</strong> above to see how the
+          projected average and spread change.</p>
+        <div class="views">
+          <figure class="view" id="view-screen">
+            <h3>Model sensitivity and projected warming</h3>
+            <p class="note">Drag across the dots to keep a range of models.</p>
+            <div class="chart"></div>
+            <p class="caption"></p>
+          </figure>
 
-        <figure class="view" id="view-whenwhat">
-          <h2>A different Arctic, or the same one sooner?</h2>
-          <p class="note" data-fill="whenwhat-note">20-year averages. Compare by warming level to line the models up at equal global warming.</p>
-          <div class="chart"></div>
-          <p class="caption"></p>
-        </figure>
+          <figure class="view" id="view-ensemble">
+            <h3>Global warming over time</h3>
+            <p class="note">Warming since 1850–1900: the average of the models you kept, with the middle 90% shaded.</p>
+            <div class="chart"></div>
+            <p class="caption"></p>
+          </figure>
+        </div>
+      </section>
 
-        <figure class="view" id="view-arrival">
-          <h2>When does each model reach +2°C?</h2>
-          <p class="note">First year each model's 20-year average reaches +2°C. Most sensitive at the top.</p>
-          <div class="chart"></div>
-          <p class="caption"></p>
-        </figure>
-      </div>
+      <section class="story-section" aria-labelledby="timing-title">
+        <h2 id="timing-title">A different Arctic, or the same one sooner?</h2>
+        <p class="story-intro">Compare the Arctic in the same calendar year, then line up the models at the same
+          global warming level. The dots mark comparable snapshots for models that reach +2°C. The
+          threshold chart shows when individual models get there.</p>
+        <div class="control story-control">
+          <span class="control-label" id="lbl-xmode">Compare Arctic warming by</span>
+          <div class="seg" data-control="xMode" role="group" aria-labelledby="lbl-xmode"></div>
+        </div>
+        <div class="views">
+          <figure class="view" id="view-whenwhat">
+            <h3>Arctic warming across models</h3>
+            <p class="note">20-year averages. Compare by warming level to line the models up at equal global warming.</p>
+            <div class="chart"></div>
+            <p class="caption"></p>
+          </figure>
+
+          <figure class="view" id="view-arrival">
+            <h3>When models reach +2°C</h3>
+            <p class="note">First year each model's 20-year average reaches +2°C. Most sensitive at the top.</p>
+            <div class="chart"></div>
+            <p class="caption"></p>
+          </figure>
+        </div>
+      </section>
 
       <div class="notes">
-        <p><strong>How to read it.</strong> Color is each model's sensitivity: its transient climate response (TCR),
-          how much it warms by the time CO<sub>2</sub> doubles. The shaded range is the IPCC's likely range for TCR,
-          1.4 to 2.2°C. Models you did not keep stay on the charts in gray. Scenarios: SSP1-2.6 low emissions,
-          SSP2-4.5 middle of the road, SSP5-8.5 very high emissions.</p>
+        <p><strong>How to read it.</strong> Color shows transient climate response (TCR), the amount a model
+          warms around the time CO<sub>2</sub> doubles in an idealized experiment. The shaded range marks the
+          IPCC’s likely range of 1.4 to 2.2°C. Excluded models appear in gray. The emissions scenarios are
+          SSP1-2.6 (low), SSP2-4.5 (intermediate), and SSP5-8.5 (very high).</p>
         <p><strong>Method.</strong> TCR is global warming in years 61 to 80 of an idealized run where CO<sub>2</sub>
           rises 1% a year, minus the model's own control run. Temperatures are area-weighted averages of monthly
           near-surface air temperature, averaged to years, relative to each model's 1850 to 1900 average. The Arctic
@@ -89,34 +108,30 @@
         <summary>Show the data as a table</summary>
         <div class="table-scroll" id="data-table"></div>
       </details>
-    </section>
+    </div>
 
     <article class="writeup" id="writeup">
-      <h2>About this project</h2>
+      <h2>Prototype write-up</h2>
 
-      <h3>Why this question</h3>
-      <p>Climate models do not all respond to greenhouse gases in the same way, and some CMIP6 models warm much faster than others. We became interested in whether these highly sensitive models are responsible for the most extreme future warming projections. Instead of treating every model as equally plausible, we wanted to let users explore what happens when different groups of models are included or excluded. Our main question is whether the hottest models describe a fundamentally different future climate, or whether they mainly predict that the same warming levels will be reached sooner.</p>
+      <h3>What have we done so far?</h3>
+      <p>We processed CMIP6 near-surface temperature runs into annual global and Arctic averages and calculated
+        each model’s transient climate response. We carried over four linked D3 views from Project 3 and organized
+        them around two questions, starting with how model selection changes the global forecast. A shared scenario
+        and model selection update all four views, and readers can also drag across the sensitivity plot to choose
+        their own range. The Arctic view switches between calendar year and global warming level, while the threshold
+        plot shows when each model reaches +2°C.</p>
 
-      <h3>Design rationale</h3>
-      <p>We designed the visualization as four linked views so that users can examine the same model selection from several perspectives. The first view uses model sensitivity, measured by transient climate response (TCR), to let users select which models they want to keep. The other views then update to show how that choice changes the projected warming range, Arctic warming, and the timing of the +2°C threshold. We use position as the main quantitative encoding because it makes differences between models easier to compare, while color consistently represents model sensitivity across the page. Models outside the current selection remain visible in gray so users can compare the selected subset with the full ensemble rather than losing that context completely.</p>
-      <p>We also let users switch between comparing models by calendar year and by the same level of global warming. This interaction helps distinguish two different questions: when a model reaches a certain amount of warming and what the climate looks like once that warming level is reached. We considered using separate static charts for each comparison, but linked interactions make it easier to see how one model-selection decision affects all of the views at once. Tooltips, annotations, and the shaded IPCC likely range provide additional context without adding too much information directly to the charts.</p>
-      
-      <h3>Development process</h3>
-      <p>We began by exploring the CMIP6 data with six exploratory visualizations. These graphs helped us identify the strongest relationships between model sensitivity, future global warming, the timing of the +2°C threshold, and Arctic warming. Based on those findings, we narrowed the project to a smaller set of linked views rather than trying to show every variable in the dataset. We then built the interactions so that model selection, emissions scenario, and comparison mode update the related views consistently.</p>
-      <p>The part that took the most time was coordinating the linked interactions while keeping the comparisons scientifically consistent. In particular, comparing models at the same calendar year is different from comparing them at the same global warming level, so the data processing and visual updates had to support both views correctly. We also spent time refining the scales, legends, annotations, and interaction behavior so that the visualization remained readable when many models were shown at once.</p>
-      <p>Team contributions: Dat built the top of the page (the title, the toolbar with the scenario, model and
-        comparison controls, and the legend) and the first two views, the sensitivity scatter plot with the brush
-        and the forecast chart. Ivan built the other two views, the Arctic comparison with the animated switch
-        between year and warming level, and the +2°C arrival chart. Kevin did the data analysis: processing the
-        CMIP6 runs from Google Cloud and computing TCR, the warming levels and the numbers shown in the captions.
-        Siming wrote the write-up. All four of us found and chose the sources together, and we met three times as a
-        team to pick the question, check progress and review the final page. In total we spent about 40
-        people-hours on the project.</p>
-      
+      <h3>What will be hardest to design, and why?</h3>
+      <p>The hardest part will be making the two Arctic comparisons easy to follow because switching the horizontal
+        axis changes which moment readers are comparing across models. In the calendar-year view, every model is
+        read at one reference year, while at equal global warming each model may be read at a different year.
+        Some models never reach +2°C within the available period, so the annotations need to explain which models
+        enter the spread comparison and why. We plan to refine the chart labels and transitions and see whether
+        readers can explain the difference between the two views from the charts themselves.</p>
+
       <h3>Data and methods</h3>
-      <p>All data come from CMIP6, the latest round of the Coupled Model Intercomparison Project, read from the
-        public Google Cloud copy of the archive. We use monthly near-surface air temperature from one ensemble member
-        per model and five experiments: the pre-industrial control run, the idealized 1%-per-year CO<sub>2</sub>
+      <p>All data come from the public Google Cloud archive of the Coupled Model Intercomparison Project Phase 6 (CMIP6). We use monthly near-surface air temperature from one ensemble member
+        per model across six experiments: the pre-industrial control run, the idealized 1%-per-year CO<sub>2</sub>
         run, the historical run (1850 to 2014), and the SSP1-2.6, SSP2-4.5 and SSP5-8.5 scenarios (2015 to 2100).
         <span data-fill="n-models-sentence"></span></p>
       <ol>
@@ -129,9 +144,8 @@
           end-of-century warming is the 2081 to 2100 average.</li>
         <li>Warming levels from a 20-year centered running mean.</li>
       </ol>
-      <p class="small">The 1.4 to 2.2°C range is the IPCC Sixth Assessment Report's likely range for TCR, the
-        screen proposed by Hausfather et al. (2022). It is a published reference value, not additional data. With
-        one ensemble member per model, natural variability adds about ±0.1°C of noise to each TCR.</p>
+      <p class="small">The 1.4 to 2.2°C range comes from the IPCC Sixth Assessment Report. Hausfather et al. (2022) proposed
+        screening models by their climate sensitivity. With one ensemble member per model, natural variability adds about ±0.1°C of noise to each TCR.</p>
 
       <h3>Sources</h3>
       <ul class="small">
@@ -149,8 +163,8 @@
 
   <footer class="wrap">
     <div class="footer-rule">
-      <p>DSC 106 Project 3 · Charts made with <a href="https://d3js.org">D3</a> ·
-        <a href="checkpoint.html">Exploratory graphs</a> · <a id="repo-link" href="https://github.com">Source code</a></p>
+      <p>DSC 106 Final Project · Initial prototype · Charts made with <a href="https://d3js.org">D3</a> ·
+        <a href="checkpoint.html">Exploratory graphs</a> · <a href="https://github.com/QSiming/Too-Hot-to-Trust-DSC-106-Final-">Source code</a></p>
     </div>
   </footer>
 </body>

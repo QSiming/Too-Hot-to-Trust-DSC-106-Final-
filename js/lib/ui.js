@@ -36,7 +36,7 @@ export function readHash() {
 export function writeHash(state) {
   const p = new URLSearchParams();
   p.set('s', state.scenario);
-  if (state.screen) p.set('t', `${state.screen[0].toFixed(2)}_${state.screen[1] === Infinity ? 'max' : state.screen[1].toFixed(2)}`);
+  if (state.screen) p.set('t', `${state.screen[0]}_${state.screen[1] === Infinity ? 'max' : state.screen[1]}`);
   p.set('x', state.xMode);
   history.replaceState(null, '', `#${p.toString()}`);
 }

@@ -154,7 +154,7 @@ export function createWhenWhatPanel(root, ctx) {
         + `differs by ${fmtAbsC(tvp.spreadYear)} across models (middle 90%).`;
     } else {
       caption.textContent = `Lined up at ${level} of global warming, ${region} warming differs by `
-        + `${fmtAbsC(tvp.spreadLevel)}, down from ${fmtAbsC(tvp.spreadYear)} when compared by year.`;
+        + `${fmtAbsC(tvp.spreadLevel)} (middle 90%), compared with ${fmtAbsC(tvp.spreadYear)} in ${years[tvp.yearIndex]}.`;
     }
     if (missing > 0 && tvp.enough && tvp.yearIndex >= 0) {
       caption.textContent += missing === 1 ? ` (1 kept model never reaches ${level}.)` : ` (${missing} kept models never reach ${level}.)`;
