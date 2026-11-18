@@ -76,7 +76,7 @@ export function createWhenWhatPanel(root, ctx) {
     titles.x.text(state.xMode === 'year' ? 'Year' : 'Global warming of the same model (°C)');
     titles.y.text(`${regionLabel(state.region)} warming (°C)`);
     note.textContent = state.xMode === 'year'
-      ? '20-year averages. Compare by warming level to line the models up at equal global warming.'
+      ? '20-year averages. Compare by year or global warming level.'
       : '20-year averages, each line plotted against its own model\'s global warming.';
 
     // Lines: kept models above faded ones; within kept, the most sensitive on top.
