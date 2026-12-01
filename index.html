@@ -63,13 +63,15 @@
 
       <section class="story-section" aria-labelledby="timing-title">
         <h2 id="timing-title">A different Arctic, or the same one sooner?</h2>
-        <p class="story-intro">Compare the Arctic in the same calendar year, then line up the models at the same
-          global warming level. The dots mark comparable snapshots for models that reach +2°C. The
-          threshold chart shows when individual models get there.</p>
+        <p class="story-intro">The timing chart shows when each model reaches +2°C of global warming.
+          Use the Arctic chart to see how much Arctic warming the models project.</p>
         <div class="control story-control">
           <span class="control-label" id="lbl-xmode">Compare Arctic warming by</span>
-          <div class="seg" data-control="xMode" role="group" aria-labelledby="lbl-xmode"></div>
+          <div class="seg" data-control="xMode" role="group" aria-labelledby="lbl-xmode"
+            aria-describedby="arctic-guide"></div>
         </div>
+        <p class="story-guide" id="arctic-guide">Start with Year, then switch to Warming level to line up the models
+          at the same amount of global warming.</p>
         <div class="views">
           <figure class="view" id="view-whenwhat">
             <h3>Arctic warming across models</h3>
@@ -85,6 +87,10 @@
             <p class="caption"></p>
           </figure>
         </div>
+        <aside class="story-takeaway" id="arctic-takeaway" aria-labelledby="arctic-takeaway-title" hidden>
+          <h3 id="arctic-takeaway-title">What the comparison shows</h3>
+          <p></p>
+        </aside>
       </section>
 
       <div class="notes">

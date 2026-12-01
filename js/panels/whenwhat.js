@@ -11,6 +11,10 @@ export function createWhenWhatPanel(root, ctx) {
   const { data, store, tooltip } = ctx;
   const caption = root.querySelector('.caption');
   const note = root.querySelector('.note');
+  const section = root.closest('.story-section');
+  const guide = section.querySelector('#arctic-guide');
+  const takeaway = section.querySelector('#arctic-takeaway');
+  const takeawayText = takeaway.querySelector('p');
   const years = data.years;
   const idx = d3.range(years.indexOf(FIRST), years.indexOf(LAST) + 1);
   const frame = makeChart(root.querySelector('.chart'), {
@@ -143,6 +147,27 @@ export function createWhenWhatPanel(root, ctx) {
     const level = fmtLevel(state.level);
     const region = regionLabel(state.region);
     const missing = tvp.nAll - tvp.reach.length;
+    const canCompare = tvp.enough && Number.isFinite(tvp.spreadYear) && Number.isFinite(tvp.spreadLevel);
+    takeaway.hidden = !canCompare;
+    if (canCompare) {
+      const year = years[tvp.yearIndex];
+      const byYear = fmtAbsC(tvp.spreadYear);
+      const byLevel = fmtAbsC(tvp.spreadLevel);
+      guide.textContent = `Choose Year to compare Arctic warming in ${year}. Then switch to Warming level to see `
+        + `where those same models land when each reaches ${level} globally.`;
+
+      let insight = 'Both views show about the same spread.';
+      if (byYear !== byLevel) {
+        insight = tvp.spreadLevel < tvp.spreadYear
+          ? 'The narrower spread suggests that differences in timing explain part of the disagreement. '
+            + `The models still differ in how much the ${region} warms.`
+          : `The spread grows at equal global warming, so the ${region} projections are farther apart when the models line up.`;
+      }
+      takeawayText.textContent = `Among the ${tvp.reach.length} selected models that reach ${level}, the middle 90% `
+        + `of ${region} warming spans ${byYear} in ${year} and ${byLevel} at ${level} of global warming. ${insight}`;
+    } else {
+      guide.textContent = 'Choose Year to compare models in the same calendar year, or Warming level to compare at equal global warming.';
+    }
     if (!kept.length) caption.textContent = 'No models kept.';
     else if (tvp.yearIndex < 0 || !tvp.enough) {
       caption.textContent = (tvp.reach.length
