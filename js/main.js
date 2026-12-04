@@ -92,6 +92,6 @@ function fillText({ models, meta }) {
     fill('dek-effect', 'Under the intermediate emissions scenario '
       + `(SSP2-4.5), the 2081–2100 average ${change} when using only models in the IPCC range.`);
   }
-  fill('n-models-sentence', `The figure uses the ${models.length} models that provide all of these runs; the data table lists them.`);
+  fill('n-models-sentence', `The dataset includes ${models.length} models. Run availability varies by scenario.`);
   fill('generated', meta.generated_utc ? `Data processed ${meta.generated_utc} UTC.` : '');
 }

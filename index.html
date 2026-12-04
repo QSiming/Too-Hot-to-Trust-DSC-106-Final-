@@ -82,7 +82,7 @@
 
           <figure class="view" id="view-arrival">
             <h3>When models reach +2°C</h3>
-            <p class="note">First year each model's 20-year average reaches +2°C. Most sensitive at the top.</p>
+            <p class="note">First year each model’s 20-year average reaches +2°C. The right-hand column marks runs with no crossing.</p>
             <div class="chart"></div>
             <p class="caption"></p>
           </figure>
@@ -91,6 +91,11 @@
           <h3 id="arctic-takeaway-title">What the comparison shows</h3>
           <p></p>
         </aside>
+      </section>
+
+      <section class="project-demo" aria-labelledby="demo-title">
+        <h2 id="demo-title">Project demo</h2>
+        <p><a href="https://www.youtube.com/watch?v=1qKyhGS2Zb4">Watch the demo on YouTube</a></p>
       </section>
 
       <div class="notes">
@@ -117,29 +122,29 @@
     </div>
 
     <article class="writeup" id="writeup">
-      <h2>Prototype write-up</h2>
+      <h2>About the project</h2>
 
-      <h3>What have we done so far?</h3>
-      <p>We processed CMIP6 near-surface temperature runs into annual global and Arctic averages and calculated
-        each model’s transient climate response. We carried over four linked D3 views from Project 3 and organized
-        them around two questions, starting with how model selection changes the global forecast. A shared scenario
-        and model selection update all four views, and readers can also drag across the sensitivity plot to choose
-        their own range. The Arctic view switches between calendar year and global warming level, while the threshold
-        plot shows when each model reaches +2°C.</p>
+      <h3>Why compare climate models?</h3>
+      <p>Even under the same emissions scenario, climate models differ in how strongly they respond to carbon
+        dioxide. A single ensemble average hides how much the choice of models affects the forecast. We built
+        this explorable explanation so readers can apply a sensitivity screen and then ask whether the models
+        disagree about when warming arrives, how much the Arctic warms, or both.</p>
 
-      <h3>What will be hardest to design, and why?</h3>
-      <p>The hardest part will be making the two Arctic comparisons easy to follow because switching the horizontal
-        axis changes which moment readers are comparing across models. In the calendar-year view, every model is
-        read at one reference year, while at equal global warming each model may be read at a different year.
-        Some models never reach +2°C within the available period, so the annotations need to explain which models
-        enter the spread comparison and why. We plan to refine the chart labels and transitions and see whether
-        readers can explain the difference between the two views from the charts themselves.</p>
+      <h3>How the charts work together</h3>
+      <p>The scatterplot pairs model sensitivity with projected warming in 2081–2100. The IPCC band gives
+        readers a reference for brushing or choosing a preset. The forecast chart keeps the all-model average
+        as a benchmark when a subset is selected, while gray marks show excluded models in the other charts.
+        The same color scale identifies model sensitivity across views.</p>
+      <p>The Arctic chart switches from a common calendar year to the point when each model first reaches the
+        same amount of global warming. We animate the change on a single chart so readers can follow the same
+        trajectories as the horizontal axis changes. The dots and brackets compare the same set of models in
+        both views, and the timing chart shows the years those models reach +2°C.</p>
 
       <h3>Data and methods</h3>
-      <p>All data come from the public Google Cloud archive of the Coupled Model Intercomparison Project Phase 6 (CMIP6). We use monthly near-surface air temperature from one ensemble member
-        per model across six experiments: the pre-industrial control run, the idealized 1%-per-year CO<sub>2</sub>
-        run, the historical run (1850 to 2014), and the SSP1-2.6, SSP2-4.5 and SSP5-8.5 scenarios (2015 to 2100).
-        <span data-fill="n-models-sentence"></span></p>
+      <p>We use monthly near-surface air temperature from the public Google Cloud archive of the Coupled Model
+        Intercomparison Project Phase 6 (CMIP6). We use one ensemble member per model, drawing from a
+        pre-industrial control, an idealized 1%-per-year CO<sub>2</sub> run, a historical run (1850–2014),
+        and three emissions scenarios (2015–2100). <span data-fill="n-models-sentence"></span></p>
       <ol>
         <li>Global and Arctic (north of 66.5°N) averages, weighting each grid cell by the cosine of its
           latitude.</li>
@@ -148,10 +153,16 @@
           minus the control run over the same years after removing its slow drift with a straight-line fit.</li>
         <li>Historical and scenario runs joined into one 1850 to 2100 series, relative to the 1850 to 1900 average;
           end-of-century warming is the 2081 to 2100 average.</li>
-        <li>Warming levels from a 20-year centered running mean.</li>
+        <li>Warming levels use 20-year centered averages based on complete windows. The crossing year is
+          the first center year at or above the threshold.</li>
       </ol>
       <p class="small">The 1.4 to 2.2°C range comes from the IPCC Sixth Assessment Report. Hausfather et al. (2022) proposed
         screening models by their climate sensitivity. With one ensemble member per model, natural variability adds about ±0.1°C of noise to each TCR.</p>
+
+      <p class="small">The Arctic comparison uses only selected models that reach +2°C in the available data.
+        We show the comparison when at least three models and at least two-thirds of the selected models with
+        runs reach +2°C, and when their ensemble average has a reference crossing year. The sensitivity screen
+        shows how the forecast depends on model selection. It is one way to explore the ensemble.</p>
 
       <h3>Sources</h3>
       <ul class="small">
@@ -169,7 +180,7 @@
 
   <footer class="wrap">
     <div class="footer-rule">
-      <p>DSC 106 Final Project · Initial prototype · Charts made with <a href="https://d3js.org">D3</a> ·
+      <p>DSC 106 Final Project · Charts made with <a href="https://d3js.org">D3</a> ·
         <a href="checkpoint.html">Exploratory graphs</a> · <a href="https://github.com/QSiming/Too-Hot-to-Trust-DSC-106-Final-">Source code</a></p>
     </div>
   </footer>

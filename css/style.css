@@ -350,6 +350,9 @@ footer p { margin: 3px 0; }
 }
 .story-takeaway h3 { margin: 0 0 4px; font-size: var(--text-l); }
 .story-takeaway p { margin: 0; color: var(--ink-2); text-wrap: pretty; }
+.project-demo { margin-top: 32px; }
+.project-demo h2 { margin: 0 0 6px; font-size: var(--text-xl); }
+.project-demo p { margin: 0; }
 .story-section .views { margin-top: 24px; row-gap: 28px; }
 .story-section .view .caption { padding: 8px 0 0; border-top: 1px solid var(--rule); }
 

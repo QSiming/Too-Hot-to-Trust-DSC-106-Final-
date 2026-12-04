@@ -108,7 +108,7 @@ export function createWhenWhatPanel(root, ctx) {
       refLine.transition().duration(dur).ease(ease).attr('x1', rx).attr('x2', rx).attr('opacity', 1);
       refLabel.transition().duration(dur).ease(ease).attr('x', rx).attr('opacity', 1)
         .attr('text-anchor', rx > w * 0.75 ? 'end' : 'middle')
-        .text(state.xMode === 'year' ? `${yr}: average model at ${fmtLevel(state.level)}` : `${fmtLevel(state.level)} in every model`);
+        .text(state.xMode === 'year' ? `${yr}: average model at ${fmtLevel(state.level)}` : `At ${fmtLevel(state.level)} global warming`);
       dots = tvp.reach.map((r, j) => {
         const i = state.xMode === 'year' ? tvp.yearIndex : r.i;
         return { m: r.m, cx: xOf(state, r.m, i), cy: y(r.m.series[scen][key][i]), v: (state.xMode === 'year' ? tvp.atYear : tvp.atLevel)[j] };
@@ -169,11 +169,11 @@ export function createWhenWhatPanel(root, ctx) {
       guide.textContent = 'Choose Year to compare models in the same calendar year, or Warming level to compare at equal global warming.';
     }
     if (!kept.length) caption.textContent = 'No models kept.';
-    else if (tvp.yearIndex < 0 || !tvp.enough) {
-      caption.textContent = (tvp.reach.length
-        ? `Only ${tvp.reach.length} of the ${tvp.nAll} kept models reach ${level} by 2100 under this scenario, `
-        : `None of the ${tvp.nAll} kept models reach ${level} by 2100 under this scenario, `)
-        + 'too few to compare. Try a higher-emissions scenario.';
+    else if (!tvp.enough) {
+      caption.textContent = `Only ${tvp.reach.length} of ${tvp.nAll} selected models reach ${level} in the available data. `
+        + 'Choose a different scenario or model range to compare the spreads.';
+    } else if (!canCompare) {
+      caption.textContent = 'There is not enough data for a same-year and equal-warming comparison.';
     } else if (state.xMode === 'year') {
       caption.textContent = `In ${years[tvp.yearIndex]}, when the average model reaches ${level}, ${region} warming `
         + `differs by ${fmtAbsC(tvp.spreadYear)} across models (middle 90%).`;
@@ -181,8 +181,8 @@ export function createWhenWhatPanel(root, ctx) {
       caption.textContent = `Lined up at ${level} of global warming, ${region} warming differs by `
         + `${fmtAbsC(tvp.spreadLevel)} (middle 90%), compared with ${fmtAbsC(tvp.spreadYear)} in ${years[tvp.yearIndex]}.`;
     }
-    if (missing > 0 && tvp.enough && tvp.yearIndex >= 0) {
-      caption.textContent += missing === 1 ? ` (1 kept model never reaches ${level}.)` : ` (${missing} kept models never reach ${level}.)`;
+    if (missing > 0 && canCompare) {
+      caption.textContent += ` ${tvp.reach.length} of ${tvp.nAll} selected models reach ${level} and are included in both views.`;
     }
     renderHover(state.hover);
   }

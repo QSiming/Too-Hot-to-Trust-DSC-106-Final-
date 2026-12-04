@@ -49,14 +49,14 @@ python3 -m http.server 8000
 Open <http://localhost:8000>. The charts load the bundled JSON over HTTP and use D3 from jsDelivr.
 The exploratory charts are still available at <http://localhost:8000/checkpoint.html>.
 
-## Initial prototype
+## Final project
 
-GitHub Pages: <https://qsiming.github.io/Too-Hot-to-Trust-DSC-106-Final-/>
+- [Interactive project](https://qsiming.github.io/Too-Hot-to-Trust-DSC-106-Final-/)
+- [Project demo](https://www.youtube.com/watch?v=1qKyhGS2Zb4)
 
-The November 18 prototype uses the existing CMIP6 data and D3 charts in two sections.
-The first links model sensitivity to the global forecast. The second compares Arctic warming by year
-and by equal global warming, then shows when each model reaches +2°C. The page includes the prototype
-write-up below the charts.
+The first section links model sensitivity to the global forecast. The second compares Arctic warming
+at a common calendar year and at equal global warming, then shows which models reach +2°C and when.
+The page includes the design rationale, data methods, and sources.
 
 ## How the code is organized
 

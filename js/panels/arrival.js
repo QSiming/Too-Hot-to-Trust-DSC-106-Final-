@@ -15,7 +15,7 @@ export function createArrivalPanel(root, ctx) {
   const x = d3.scaleLinear().range([0, w]);
   const yb = d3.scaleBand().domain(rows.map((m) => m.id)).range([0, h]);
   const cy = (m) => yb(m.id) + yb.bandwidth() / 2;
-  const laterX = w + 30;
+  const unreachedX = w + 30;
   let current = null;
 
   // Rows inside the IPCC likely range share the wash used for that range in view 1.
@@ -30,7 +30,7 @@ export function createArrivalPanel(root, ctx) {
   const gGrid = g.append('g').attr('class', 'grid');
   const updateX = xAxis(g, h);
   axisTitles(g, frame, 'Year', 'Models, most sensitive at top');
-  g.append('text').attr('class', 'label-muted').attr('x', laterX).attr('y', -8).attr('text-anchor', 'middle').text('after 2100');
+  g.append('text').attr('class', 'label-muted').attr('x', unreachedX).attr('y', -8).attr('text-anchor', 'middle').text('Not reached');
   const gMedians = g.append('g').style('pointer-events', 'none');
   const gDots = g.append('g').style('pointer-events', 'none');
   const gFocus = g.append('g').style('pointer-events', 'none');
@@ -46,7 +46,7 @@ export function createArrivalPanel(root, ctx) {
         title: m.id,
         sub: m.institution,
         rows: [
-          { value: c.status === 'year' ? String(c.year) : c.status === 'never' ? 'after 2100' : 'no run',
+          { value: c.status === 'year' ? String(c.year) : c.status === 'unreached' ? 'Not reached in available data' : 'no run',
             label: `reaches ${fmtLevel(state.level)}`, color: ctx.color(m.tcr), dot: true },
           { value: fmtTcr(m.tcr), label: 'sensitivity (TCR)' },
         ],
@@ -57,7 +57,7 @@ export function createArrivalPanel(root, ctx) {
   function crossing(m, state) {
     if (!hasRun(m, state.scenario)) return { status: 'none' };
     const yr = m.crossing[state.scenario]?.[String(state.level)];
-    return yr == null ? { status: 'never' } : { status: 'year', year: yr };
+    return yr == null ? { status: 'unreached' } : { status: 'year', year: yr };
   }
 
   function render(state) {
@@ -71,9 +71,9 @@ export function createArrivalPanel(root, ctx) {
     const dots = items.filter((d) => d.status !== 'none');
     gDots.selectAll('circle').data(dots, (d) => d.m.id)
       .join((enter) => enter.append('circle').attr('r', 4).attr('cy', (d) => cy(d.m))
-        .attr('cx', (d) => (d.status === 'year' ? x(d.year) : laterX)))
+        .attr('cx', (d) => (d.status === 'year' ? x(d.year) : unreachedX)))
       .transition().duration(dur)
-      .attr('cx', (d) => (d.status === 'year' ? x(d.year) : laterX))
+      .attr('cx', (d) => (d.status === 'year' ? x(d.year) : unreachedX))
       .attr('cy', (d) => cy(d.m))
       .attr('fill', (d) => (d.inc && d.status === 'year' ? ctx.color(d.m.tcr) : ctx.pal.bg))
       .attr('stroke', (d) => (!d.inc ? ctx.pal.excluded : d.status === 'year' ? ctx.pal.bg : ctx.color(d.m.tcr)))
@@ -94,22 +94,22 @@ export function createArrivalPanel(root, ctx) {
         bottom: groupRows.length ? yb(groupRows[groupRows.length - 1].m.id) + yb.bandwidth() : 0,
       };
     });
-    const med = gMedians.selectAll('g').data(groups.filter((d) => d.median != null), (d) => d.key)
+    const med = gMedians.selectAll('g').data(groups.filter((d) => Number.isFinite(d.median)), (d) => d.key)
       .join((enter) => {
         const e = enter.append('g');
         e.append('line').attr('stroke-width', 1.25);
         e.append('text').attr('class', 'label-strong halo').attr('text-anchor', 'start');
         return e;
       });
-    const mx = (d) => (Number.isFinite(d.median) ? x(d.median) : laterX);
+    const mx = (d) => x(d.median);
     med.select('line').attr('stroke', ctx.pal.ink).transition().duration(dur)
       .attr('x1', mx).attr('x2', mx).attr('y1', (d) => d.top + 1).attr('y2', (d) => d.bottom - 1);
     // Each label sits beside its line, in the first row (from the top) where it covers no dot or label.
-    const dotsAt = dots.map((d) => [d.status === 'year' ? x(d.year) : laterX, cy(d.m)]);
+    const dotsAt = dots.map((d) => [d.status === 'year' ? x(d.year) : unreachedX, cy(d.m)]);
     const taken = likelyLabel ? [textBox(likelyLabel)] : [];
-    med.select('text').text((d) => (Number.isFinite(d.median) ? `${Math.round(d.median)}` : 'after 2100'))
+    med.select('text').text((d) => String(Math.round(d.median)))
       .each(function (d) {
-        const sides = Number.isFinite(d.median) ? [[5, 'start'], [-5, 'end']] : [[-9, 'end']];
+        const sides = [[5, 'start'], [-5, 'end']];
         const spots = d.rows.flatMap((m) => sides.map(([dx, anchor]) => ({ x: mx(d) + dx, y: cy(m) + 4, anchor })));
         d.spot = placeLabel(spots, this.getComputedTextLength(), { dots: dotsAt, boxes: taken });
       })
@@ -120,18 +120,30 @@ export function createArrivalPanel(root, ctx) {
 
     const [hot, rest] = groups;
     const kept = items.filter((d) => d.inc && d.status !== 'none');
+    const reached = kept.filter((d) => d.status === 'year').map((d) => d.year);
     const level = fmtLevel(state.level);
     if (!kept.length) {
-      caption.textContent = 'No models kept.';
-    } else if (hot.median != null && rest.median != null) {
-      const yr = (v) => (Number.isFinite(v) ? String(Math.round(v)) : 'after 2100');
-      caption.textContent = `Median year to reach ${level}: ${yr(hot.median)} for models above the IPCC range, `
-        + `${yr(rest.median)} for the rest.`;
+      caption.textContent = 'No selected models have a run for this scenario.';
+    } else if (!reached.length) {
+      caption.textContent = `None of the ${kept.length} selected models reach ${level} in the available data.`;
+    } else if (Number.isFinite(hot.median) && Number.isFinite(rest.median)) {
+      caption.textContent = `Median year to reach ${level}: ${Math.round(hot.median)} for models above the IPCC range, `
+        + `${Math.round(rest.median)} for the rest.`;
+      if (reached.length < kept.length) {
+        caption.textContent += ` ${reached.length} of ${kept.length} selected models reach ${level} in the available data.`;
+      }
     } else {
-      const reached = kept.filter((d) => d.status === 'year').map((d) => d.year);
-      caption.textContent = reached.length
-        ? `The kept models reach ${level} between ${d3.min(reached)} and ${d3.max(reached)}.`
-        : `None of the kept models reach ${level} by 2100.`;
+      const [first, last] = d3.extent(reached);
+      const span = first === last ? `in ${first}` : `between ${first} and ${last}`;
+      caption.textContent = `${reached.length} of ${kept.length} selected models `
+        + `${reached.length === 1 ? 'reaches' : 'reach'} ${level} ${span} in the available data.`;
+      if (hot.median != null && rest.median != null) {
+        if (Number.isFinite(hot.median)) {
+          caption.textContent += ` The median is ${Math.round(hot.median)} for models above the IPCC range.`;
+        } else if (Number.isFinite(rest.median)) {
+          caption.textContent += ` The median is ${Math.round(rest.median)} for models at or below the IPCC range.`;
+        }
+      }
     }
     highlight(state.hover);
   }
@@ -141,7 +153,7 @@ export function createArrivalPanel(root, ctx) {
     gMedians.selectAll('text').attr('opacity', null);
     const d = id && current?.items.find((it) => it.m.id === id);
     if (!d || d.status === 'none') return;
-    const cx = d.status === 'year' ? x(d.year) : laterX;
+    const cx = d.status === 'year' ? x(d.year) : unreachedX;
     gFocus.append('circle').attr('cx', cx).attr('cy', cy(d.m)).attr('r', 7.5)
       .attr('fill', 'none').attr('stroke', ctx.pal.ink).attr('stroke-width', 1.25);
     const name = gFocus.append('text').attr('class', 'label-strong halo').attr('x', cx - 11).attr('y', cy(d.m) + 4)

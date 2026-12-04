@@ -120,7 +120,7 @@ export function createTable(container, data) {
           { text: m.institution },
           { text: fmtTcr(m.tcr) },
           ...SCENARIOS.map((s) => ({ text: m.warming[s.id] != null ? fmtC(m.warming[s.id]) : 'no run' })),
-          { text: m.series[state.scenario] ? String(cross ?? 'after 2100') : 'no run' },
+          { text: m.series[state.scenario] ? String(cross ?? 'Not reached') : 'no run' },
         ];
       }).join('td').each(function (d) {
         const td = d3.select(this);
